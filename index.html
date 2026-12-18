@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bebe Niños Topisimos</title>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --card: #ffffff;
+      --text: #1f1f1f;
+      --muted: #6b7280;
+      --wa: #25D366;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .controls {
+      max-width: 1180px;
+      margin: 16px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .controls input, .controls select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 0.92rem;
+    }
+
+    .debug-bar {
+      max-width: 1180px;
+      margin: 0 auto 12px auto;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      color: #4b5563;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #eee;
+      overflow: hidden;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card.sold img { filter: grayscale(60%) opacity(0.8); }
+
+    .badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #fff;
+    }
+    .b-nueva { background: #111827; }
+    .b-eco { background: #059669; }
+    .b-disponible { background: #16a34a; }
+    .b-reservado { background: #d97706; }
+    .b-vendido, .b-agotado { background: #dc2626; }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 5px;
+    }
+    .cat {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+    .title { font-size: 1.05rem; font-weight: 600; }
+    .brand { font-size: 0.85rem; color: #374151; font-weight: 500; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .desc { font-size: 0.84rem; color: #4b5563; line-height: 1.35; margin-top: 4px; }
+    .price { font-size: 1.2rem; font-weight: 700; margin-top: auto; padding-top: 10px; }
+
+    .btn-wa {
+      display: block;
+      text-align: center;
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+    .btn-wa.disabled {
+      background: #9ca3af;
+      pointer-events: none;
+    }
+    .status {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="storeName">Bebe Niños Topisimos</h1>
+    <p>Ropa Nueva y Eco-Circular · Pide directo por WhatsApp</p>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Buscar producto, marca o color..." />
+    <select id="catFilter">
+      <option value="">Categoría: Todas</option>
+      <option value="MUJER">MUJER</option>
+      <option value="NIÑA">NIÑA</option>
+      <option value="NIÑO">NIÑO</option>
+      <option value="BEBE">BEBE</option>
+      <option value="HOMBRE">HOMBRE</option>
+    </select>
+    <select id="subcatFilter"><option value="">Subcategoría: Todas</option></select>
+    <select id="condFilter">
+      <option value="">Condición: Todas</option>
+      <option value="NUEVA">NUEVA</option>
+      <option value="ECO-CIRCULAR">ECO-CIRCULAR</option>
+    </select>
+    <select id="statusFilter">
+      <option value="">Estado: Todos</option>
+      <option value="DISPONIBLE">DISPONIBLE</option>
+      <option value="RESERVADO">RESERVADO</option>
+      <option value="VENDIDO">VENDIDO</option>
+      <option value="AGOTADO">AGOTADO</option>
+    </select>
+  </div>
+
+  <div id="debugBar" class="debug-bar"></div>
+  <div id="catalog" class="grid"></div>
+  <div id="status" class="status">Cargando catálogo...</div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN (Ya lista con tus datos)
+    // ==========================================
+    const STORE_NAME = "Bebe Niños Topisimos";
+    const WHATSAPP_NUMBER = "56933357069";
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQB1hcRJN0tfpgu0miTmhE_5gFYel4SwXdxgytfmOnZMIpqWA9o_hgi1iCblz4hPvy9XzJdXPgSqir9/pub?gid=704000727&single=true&output=csv";
+
+    document.getElementById("storeName").textContent = STORE_NAME;
+    document.title = STORE_NAME;
+
+    let allProducts = [];
+
+    function clean(str) {
+      return (str || "").replace(/^\uFEFF/, "").trim();
+    }
+
+    function driveToDirectImg(url) {
+      if (!url) return "";
+      const matchId = url.match(/[-\w]{25,}/);
+      if (matchId && url.includes("drive.google.com")) {
+        return `https://lh3.googleusercontent.com/d/${matchId[0]}`;
+      }
+      return url.trim();
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], val = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') { val += '"'; i++; }
+          else if (c === '"') { inQuotes = false; }
+          else { val += c; }
+        } else {
+          if (c === '"') { inQuotes = true; }
+          else if (c === ',') { row.push(clean(val)); val = ""; }
+          else if (c === '\n' || c === '\r') {
+            if (val !== "" || row.length) { row.push(clean(val)); rows.push(row); }
+            row = []; val = "";
+            if (c === '\r' && next === '\n') i++;
+          } else { val += c; }
+        }
+      }
+      if (val !== "" || row.length) { row.push(clean(val)); rows.push(row); }
+      return rows;
+    }
+
+    function formatPrice(value) {
+      const num = Number(String(value).replace(/[^\d]/g, ""));
+      return num ? "$" + num.toLocaleString("es-CL") : value;
+    }
+
+    function render(products) {
+      const container = document.getElementById("catalog");
+      const status = document.getElementById("status");
+      container.innerHTML = "";
+
+      if (!products.length) {
+        status.textContent = "No hay prendas que coincidan con los filtros.";
+        status.style.display = "block";
+        return;
+      }
+      status.style.display = "none";
+
+      products.forEach(p => {
+        const est = p.estado.toUpperCase();
+        const isClosed = est === "VENDIDO" || est === "AGOTADO";
+        const condClass = p.condicion.toUpperCase().includes("ECO") ? "b-eco" : "b-nueva";
+        const estClass =
+          est === "DISPONIBLE" ? "b-disponible" :
+          est === "RESERVADO" ? "b-reservado" : "b-vendido";
+
+        const msgText = est === "RESERVADO"
+          ? `Hola, veo que "${p.subcategoria}" (${p.marca ? p.marca + ", " : ""}Talla ${p.talla}) está RESERVADO. ¿Me avisas si se libera?`
+          : `Hola, me interesa: ${p.subcategoria} (${p.marca ? p.marca + ", " : ""}Talla ${p.talla}, ${p.color}) - ${formatPrice(p.precio)}`;
+        const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msgText)}`;
+
+        const card = document.createElement("div");
+        card.className = "card" + (isClosed ? " sold" : "");
+        card.innerHTML = `
+          <div class="img-wrap">
+            <img src="${p.fotografia}" alt="${p.subcategoria}" loading="lazy" />
+            <div class="badges">
+              <span class="badge ${condClass}">${p.condicion || "NUEVA"}</span>
+              <span class="badge ${estClass}">${est || "DISPONIBLE"}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="cat">${p.categoria}</span>
+            <div class="title">${p.subcategoria}</div>
+            ${p.marca ? `<div class="brand">${p.marca}</div>` : ""}
+            <div class="meta">
+              ${p.talla ? `<span><strong>Talla:</strong> ${p.talla}</span>` : ""}
+              ${p.color ? `<span><strong>Color:</strong> ${p.color}</span>` : ""}
+            </div>
+            ${p.descripcion ? `<div class="desc">${p.descripcion}</div>` : ""}
+            <div class="price">${formatPrice(p.precio)}</div>
+            <a class="btn-wa ${isClosed ? "disabled" : ""}" href="${isClosed ? "#" : waLink}" target="_blank" rel="noopener">
+              ${isClosed ? est : (est === "RESERVADO" ? "Consultar si se libera" : "Pedir por WhatsApp")}
+            </a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("catFilter").value.toUpperCase();
+      const subcat = document.getElementById("subcatFilter").value.toUpperCase();
+      const cond = document.getElementById("condFilter").value.toUpperCase();
+      const est = document.getElementById("statusFilter").value.toUpperCase();
+
+      const filtered = allProducts.filter(p => {
+        const text = `${p.subcategoria} ${p.marca} ${p.color} ${p.descripcion}`.toLowerCase();
+        return (!q || text.includes(q))
+          && (!cat || p.categoria.toUpperCase() === cat)
+          && (!subcat || p.subcategoria.toUpperCase() === subcat)
+          && (!cond || p.condicion.toUpperCase() === cond)
+          && (!est || p.estado.toUpperCase() === est);
+      });
+      render(filtered);
+    }
+
+    function populateSelect(id, values) {
+      const select = document.getElementById(id);
+      [...new Set(values.filter(Boolean))].sort().forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+      });
+    }
+
+    async function loadCatalog() {
+      const debug = document.getElementById("debugBar");
+      try {
+        const res = await fetch(CSV_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const rows = parseCSV(text);
+
+        // Orden exacto de tu Google Sheet (13 columnas):
+        // [0] Marca temporal, [1] FECHA DE INGRESO, [2] CATEGORIA, [3] SUBCATEGORIA,
+        // [4] MARCA, [5] TALLA, [6] COLOR, [7] CONDICION,
+        // [8] DESCRIPCION, [9] PRECIO, [10] ESTADO, [11] FOTOGRAFIA, [12] OBSERVACION
+        allProducts = rows.slice(1)
+          .filter(r => clean(r[3]) && clean(r[10]).toUpperCase() !== "OCULTO")
+          .map(r => ({
+            fecha: clean(r[1]),
+            categoria: clean(r[2]),
+            subcategoria: clean(r[3]),
+            marca: clean(r[4]),
+            talla: clean(r[5]),
+            color: clean(r[6]),
+            condicion: clean(r[7]) || "NUEVA",
+            descripcion: clean(r[8]),
+            precio: clean(r[9]),
+            estado: clean(r[10]) || "DISPONIBLE",
+            fotografia: driveToDirectImg(clean(r[11]))
+          }))
+          .reverse();
+
+        if (allProducts.length === 0) {
+          debug.style.display = "block";
+          debug.textContent = `Diagnóstico: Se leyeron ${rows.length} filas del CSV, pero 0 productos pasaron el filtro. Fila 2 recibida: ${JSON.stringify(rows[1] || "Vacía")}`;
+        }
+
+        populateSelect("subcatFilter", allProducts.map(p => p.subcategoria));
+        render(allProducts);
+      } catch (err) {
+        debug.style.display = "block";
+        debug.textContent = `Error al leer el CSV: ${err.message}`;
+        document.getElementById("status").textContent =
+          "No se pudo cargar el catálogo. Revisa el mensaje amarillo arriba.";
+      }
+    }
+
+    ["searchInput", "catFilter", "subcatFilter", "condFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyFilters);
+      document.getElementById(id).addEventListener("change", applyFilters);
+    });
+
+    loadCatalog();
+  </script>
+</body>
+</html>
